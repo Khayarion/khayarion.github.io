@@ -1,0 +1,55 @@
+name: Publier le site
+on:
+  push:
+    branches: [main]
+    paths: ['*.zip', '.github/workflows/deploiement.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Recuperer les fichiers du site (premiere fois seulement)
+        run: |
+          set -e
+          if ls *.zip >/dev/null 2>&1; then echo "Fichiers deja presents"; exit 0; fi
+          get() { curl -fsSL --retry 3 -o "elus-partie-$1.zip" "https://drive.usercontent.google.com/download?id=$2&export=download&confirm=t"; }
+          get 1 1s7YEMWetlxUsolEFLeN0ze6GS8X57JJB
+          get 2 1mzT_IWj4a5OQ7RTBbqOzJpIsEaybpCpr
+          get 3 1swBsfn6HF3qeC_hPbv1wl-vqCc8ci7QX
+          sha256sum -c <<'S'
+          b7e94e6c863e67273d0db2b95ba4443ce05b637870c85021cbdc8cf77caf1420  elus-partie-1.zip
+          18c14f4960f7c71d221cc903d68d483e573dfa0895805cc62b972b15b0f2aec4  elus-partie-2.zip
+          6cb89bd84a4557bb8854dde7a713ca9e293df262647b6f74d6d7d2652b037243  elus-partie-3.zip
+          S
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add *.zip
+          git commit -m "Ajout des fichiers du site"
+          git push
+      - name: Extraire et verifier
+        run: |
+          set -e
+          mkdir site
+          for f in *.zip; do unzip -qo "$f" -d site; done
+          rm -f site/.htaccess
+          test -f site/index.html
+          test -f site/404.html
+          n=$(find site -name index.html | wc -l)
+          echo "Pages : $n"
+          test "$n" -ge 2800
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v5
