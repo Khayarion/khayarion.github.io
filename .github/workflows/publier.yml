@@ -1,0 +1,38 @@
+name: Publier le site
+on:
+  push:
+    branches: [main]
+    paths: ['*.zip']
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Extraire et verifier
+        run: |
+          set -e
+          f=$(ls elus-du-tchad-en-ligne*.zip | head -1)
+          mkdir site
+          unzip -q "$f" -d site
+          rm -f site/.htaccess
+          test -f site/index.html
+          test -f site/404.html
+          n=$(find site -name index.html | wc -l)
+          echo "Pages : $n"
+          test "$n" -ge 2800
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v5
