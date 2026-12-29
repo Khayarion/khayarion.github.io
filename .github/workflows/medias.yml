@@ -27,13 +27,13 @@ jobs:
               if w:q['iiurlwidth']=w
               p=list(json.loads(get('https://commons.wikimedia.org/w/api.php?'+urllib.parse.urlencode(q)))['query']['pages'].values())[0]
               return p['imageinfo'][0]
-          PH={}
+          PH={'ennedi-est':'Amdjarass Cite Touristique.jpg'}
           for k,t in PH.items():
               try:
                   i=commons(t,960);J[k]={'t':t,'page':i['descriptionurl'],'meta':{a:b['value'] for a,b in i['extmetadata'].items() if a in('Artist','LicenseShortName','LicenseUrl','ImageDescription','DateTimeOriginal','Credit')}}
                   open('m/photos/'+k+'.'+('png' if t.endswith('png') else 'jpg'),'wb').write(get(i.get('thumburl') or i['url']));time.sleep(1)
               except Exception as e:E.append([k,t,str(e)])
-          SC={'danse-ouaddai':'Danse ( traditionelle ) des Ouddaï Au festival Darry.webm'}
+          SC={}
           SR={k:None for k in SC}
           for k,t in SC.items():
               try:
@@ -55,6 +55,6 @@ jobs:
           json.dump({'info':J,'erreurs':E},open('m/info.json','w'),ensure_ascii=False,indent=1);print(E)
       - name: Deposer sur la branche medias
         run: |
-          cd m && git init -q -b medias2 && git add -A
+          cd m && git init -q -b medias3 && git add -A
           git -c user.name=actions -c user.email=actions@github.com commit -qm "Medias bruts"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" medias2
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" medias3
