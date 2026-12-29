@@ -27,25 +27,18 @@ jobs:
               if w:q['iiurlwidth']=w
               p=list(json.loads(get('https://commons.wikimedia.org/w/api.php?'+urllib.parse.urlencode(q)))['query']['pages'].values())[0]
               return p['imageinfo'][0]
-          PH={'tibesti':'Tibesti east of bardai.jpg','borkou':'Chad 2017 Tigui Collecting fire wood DSC0695.jpg','ennedi-ouest':'Aloba Arch in the Ennedi Mountains - northeastern Chad 2015.jpg','ennedi-est':'Camels in the Labyrinthe (Maze) sandstone area of the Ennedi, Chad (42405451704).jpg','kanem':'Tchad Mao 2012.jpg','barh-el-gazel':'Camel Market.jpg','batha':'Oryx OROA Chad 2022.jpg','wadi-fira':'Iriba mosque.jpg','ouaddai':'373A4251 03.jpg','sila':'Goz-Beïda, Tchad.jpg','salamat':'Girafe du parc national de Zakouma.jpg','guera':'Guéra.jpg','lac':'Lac-tchad 2.jpg','hadjer-lamis':"Le rocher d'éléphant de Hadjar lamis.jpg",'n-djamena':'Pecheur sur le fleuve Chari.png','mayo-kebbi-est':'Gounou Gaya(Tchad).jpg','mayo-kebbi-ouest':'Lac Lere.jpg','tandjile':'Festival Dary la danse de tandjilé.jpg','logone-occidental':'La ville de Moundou 4.jpg','logone-oriental':'Canton Nassian.jpg','mandoul':'Marché de Moïssala.jpg','moyen-chari':'Moyen Chari dancers.jpg','chari-baguirmi':'Chari River (23265844792).jpg'}
+          PH={}
           for k,t in PH.items():
               try:
                   i=commons(t,960);J[k]={'t':t,'page':i['descriptionurl'],'meta':{a:b['value'] for a,b in i['extmetadata'].items() if a in('Artist','LicenseShortName','LicenseUrl','ImageDescription','DateTimeOriginal','Credit')}}
                   open('m/photos/'+k+'.'+('png' if t.endswith('png') else 'jpg'),'wb').write(get(i.get('thumburl') or i['url']));time.sleep(1)
               except Exception as e:E.append([k,t,str(e)])
-          SC={'danse-sud':'Danse traditionelle sudiste lors du Festival Darry.webm','ngambay':'Ngambay traditionalsong.ogg','danse-bahr':'Danse du Bahr el Ghazel.webm','danse-mc1':'Danse du Moyen chari.webm','danse-mc2':'Danse moyen chari.webm','danse-tchad':'Danse traditionnelle tchadienne.webm'}
-          def cherche(q):
-              return json.loads(get('https://commons.wikimedia.org/w/api.php?'+urllib.parse.urlencode({'action':'query','format':'json','list':'search','srnamespace':6,'srsearch':q})))['query']['search'][0]['title'][5:]
-          for k,q in(('danse-ouaddai','Danse Ouddaï festival Darry webm'),('gourna','Gourna danse Bongor webm')):
-              try:SC[k]=cherche(q)
-              except Exception as e:E.append([k,q,str(e)])
+          SC={'danse-ouaddai':'Danse ( traditionelle ) des Ouddaï Au festival Darry.webm'}
           SR={k:None for k in SC}
           for k,t in SC.items():
               try:
                   i=commons(t);SR[k]=i['url'];J['son:'+k]={'t':t,'page':i['descriptionurl'],'meta':{a:b['value'] for a,b in i['extmetadata'].items() if a in('Artist','LicenseShortName','LicenseUrl','ImageDescription')}}
               except Exception as e:E.append([k,t,str(e)])
-          SR['badila-oiseaux']='A:aporee_70332_81995';SR['pluie']='A:aporee_73575_85987';SR['brazza']='A:aporee_74661_87362'
-          for x in '1189120 973321 1157612 1157617 862851 974949 973597 957335 618244 960560 957202 1087107 1087108 1087194 989400 1084254'.split():SR['xc'+x]='https://xeno-canto.org/'+x+'/download'
           for k,u in SR.items():
               if not u:continue
               try:
@@ -62,6 +55,6 @@ jobs:
           json.dump({'info':J,'erreurs':E},open('m/info.json','w'),ensure_ascii=False,indent=1);print(E)
       - name: Deposer sur la branche medias
         run: |
-          cd m && git init -q -b medias && git add -A
+          cd m && git init -q -b medias2 && git add -A
           git -c user.name=actions -c user.email=actions@github.com commit -qm "Medias bruts"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" medias
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" medias2
