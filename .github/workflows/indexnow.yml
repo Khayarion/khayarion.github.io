@@ -1,0 +1,22 @@
+name: Signaler a Bing (IndexNow)
+on:
+  push:
+    paths: ['.github/workflows/indexnow.yml']
+  workflow_dispatch:
+permissions: {}
+jobs:
+  signaler:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Envoyer les adresses du plan du site
+        run: |
+          K=7c1e5b0f9a2d4e68b3f1c07d5a96e842
+          curl -fsS "https://elusdutchad.online/$K.txt"; echo
+          curl -fsS https://elusdutchad.online/sitemap.xml | grep -o '<loc>[^<]*' | cut -c6- > u.txt
+          wc -l u.txt
+          jq -Rn --arg k "$K" '{host:"elusdutchad.online",key:$k,keyLocation:("https://elusdutchad.online/"+$k+".txt"),urlList:[inputs]}' u.txt > c.json
+          code=$(curl -s -o rep.txt -w '%{http_code}' -X POST https://api.indexnow.org/indexnow -H 'Content-Type: application/json; charset=utf-8' --data-binary @c.json)
+          echo "REPONSE INDEXNOW: $code"; cat rep.txt
+          echo "::notice title=IndexNow::Reponse $code pour $(wc -l < u.txt) adresses"
+          [ "$code" = 200 ] || [ "$code" = 202 ]
