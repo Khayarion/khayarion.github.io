@@ -9,7 +9,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: true
       - name: Telecharger
         shell: python
         run: |
@@ -27,10 +27,10 @@ jobs:
               if w:q['iiurlwidth']=w
               p=list(json.loads(get('https://commons.wikimedia.org/w/api.php?'+urllib.parse.urlencode(q)))['query']['pages'].values())[0]
               return p['imageinfo'][0]
-          PH={'ennedi-est':'Amdjarass Cite Touristique.jpg'}
+          PH={'tibesti':'Tibesti east of bardai.jpg','borkou':'Chad 2017 Tigui Collecting fire wood DSC0695.jpg','ennedi-ouest':'Aloba Arch in the Ennedi Mountains - northeastern Chad 2015.jpg','ennedi-est':'Amdjarass Cite Touristique.jpg','kanem':'Tchad Mao 2012.jpg','barh-el-gazel':'Camel Market.jpg','batha':'Oryx OROA Chad 2022.jpg','wadi-fira':'Iriba mosque.jpg','ouaddai':'373A4251 03.jpg','sila':'Goz-Beïda, Tchad.jpg','salamat':'Girafe du parc national de Zakouma.jpg','guera':'Guéra.jpg','lac':'Lac-tchad 2.jpg','hadjer-lamis':"Le rocher d'éléphant de Hadjar lamis.jpg",'n-djamena':'Pecheur sur le fleuve Chari.png','mayo-kebbi-est':'Gounou Gaya(Tchad).jpg','mayo-kebbi-ouest':'Lac Lere.jpg','tandjile':'Festival Dary la danse de tandjilé.jpg','logone-occidental':'La ville de Moundou 4.jpg','logone-oriental':'Canton Nassian.jpg','mandoul':'Marché de Moïssala.jpg','moyen-chari':'Moyen Chari dancers.jpg','chari-baguirmi':'Chari River (23265844792).jpg'}
           for k,t in PH.items():
               try:
-                  i=commons(t,960);J[k]={'t':t,'page':i['descriptionurl'],'meta':{a:b['value'] for a,b in i['extmetadata'].items() if a in('Artist','LicenseShortName','LicenseUrl','ImageDescription','DateTimeOriginal','Credit')}}
+                  i=commons(t,1280);J[k]={'t':t,'page':i['descriptionurl'],'meta':{a:b['value'] for a,b in i['extmetadata'].items() if a in('Artist','LicenseShortName','LicenseUrl','ImageDescription','DateTimeOriginal','Credit')}}
                   open('m/photos/'+k+'.'+('png' if t.endswith('png') else 'jpg'),'wb').write(get(i.get('thumburl') or i['url']));time.sleep(1)
               except Exception as e:E.append([k,t,str(e)])
           SC={}
@@ -55,6 +55,6 @@ jobs:
           json.dump({'info':J,'erreurs':E},open('m/info.json','w'),ensure_ascii=False,indent=1);print(E)
       - name: Deposer sur la branche medias
         run: |
-          cd m && git init -q -b medias3 && git add -A
+          cd m && git init -q -b medias4 && git add -A
           git -c user.name=actions -c user.email=actions@github.com commit -qm "Medias bruts"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" medias3
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" medias4
